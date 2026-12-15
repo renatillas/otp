@@ -37,6 +37,8 @@ pub fn transient_test() {
 
   let assert Ok(actor.Started(pid: p1, data: _)) =
     factory_supervisor.start_child(supervisor.data, "1")
+  assert supervision.which_children(supervisor.pid)
+    == [supervision.Child(supervision.NoId, supervision.ChildRunning(p1))]
   let assert Ok(actor.Started(pid: p2, data: _)) =
     factory_supervisor.start_child(supervisor.data, "2")
   let assert Ok(actor.Started(pid: p3, data: p3_subject)) =

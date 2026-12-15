@@ -26,6 +26,25 @@ fn init_notifier_child(
   )
 }
 
+pub fn which_children_test() -> Nil {
+  let subject = process.new_subject()
+  let assert Ok(supervisor) =
+    static_supervisor.new(static_supervisor.OneForOne)
+    |> static_supervisor.add(init_notifier_child(subject, "child"))
+    |> static_supervisor.start
+
+  let assert Ok(#("child", pid)) = process.receive(subject, 100)
+  let id = supervision.IntegerId(0)
+  assert supervision.which_children(supervisor.pid)
+    == [supervision.Child(id, supervision.ChildRunning(pid))]
+  process.kill(pid)
+  let assert Ok(#("child", replacement)) = process.receive(subject, 500)
+  assert replacement != pid
+  assert supervision.which_children(supervisor.pid)
+    == [supervision.Child(id, supervision.ChildRunning(replacement))]
+  process.send_exit(supervisor.pid)
+}
+
 pub fn one_for_one_test() {
   let subject = process.new_subject()
 
