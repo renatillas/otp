@@ -1,3 +1,4 @@
+import gleam/erlang/process
 import gleam/otp/actor
 
 /// Restart defines when a terminated child process must be restarted. 
@@ -141,3 +142,33 @@ pub fn map_data(
     }
   })
 }
+
+/// The current state of one supervised child.
+pub type ChildState {
+  ChildRunning(process.Pid)
+  ChildRestarting
+  ChildNotStarted
+}
+
+/// A non-integer Erlang child identifier. Compare values for equality.
+pub type OtherId
+
+/// Identifiers are scoped to a supervisor.
+pub type ChildId {
+  /// Gleam static supervisors use the zero-based position in declaration order.
+  IntegerId(Int)
+  /// OTP reports `undefined` for factory children.
+  NoId
+  /// Other OTP supervisors may use arbitrary Erlang terms as identifiers.
+  OtherId(OtherId)
+}
+
+pub type Child {
+  Child(id: ChildId, state: ChildState)
+}
+
+/// Snapshot each child specification and its current state in supervisor order.
+/// A static child's identifier stays the same when its process is replaced.
+/// Factory entries share `NoId` and cannot be tracked across restarts by ID.
+@external(erlang, "gleam_otp_external", "which_children")
+pub fn which_children(pid: process.Pid) -> List(Child)

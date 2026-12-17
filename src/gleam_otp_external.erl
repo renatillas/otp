@@ -10,7 +10,8 @@
     system_terminate/4,
     system_code_change/4,
     debug_in/2,
-    debug_noreply/2
+    debug_noreply/2,
+    which_children/1
 ]).
 
 identity(X) -> X.
@@ -115,3 +116,15 @@ debug_noreply(Debug, State) ->
 
 print_event(Device, Event, Name) ->
     io:format(Device, "*DBG* ~tp ~tp~n", [Name, Event]).
+
+which_children(Supervisor) ->
+    [{child, child_id(Id), child_state(State)} ||
+        {Id, State, _Type, _Modules} <- supervisor:which_children(Supervisor)].
+
+child_id(undefined) -> no_id;
+child_id(Id) when is_integer(Id) -> {integer_id, Id};
+child_id(Id) -> {other_id, Id}.
+
+child_state(Pid) when is_pid(Pid) -> {child_running, Pid};
+child_state(restarting) -> child_restarting;
+child_state(undefined) -> child_not_started.
